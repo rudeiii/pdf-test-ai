@@ -11,399 +11,606 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
-header{padding:20px;background:#111a30;border-bottom:1px solid #293653}
-header h1{margin:0;color:#75a7ff;font-size:25px}
-header p{color:#aab5ca}
-main{max-width:720px;margin:auto;padding:16px}
-.card{background:#141e33;padding:18px;border:1px solid #293653;border-radius:14px;margin-bottom:16px}
-h2{font-size:19px;margin-top:0}
-label{display:block;color:#b9c5dc;margin:12px 0 6px}
-input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #354666;background:#0c1426;color:white;font-size:15px}
-button{width:100%;padding:15px;border:0;border-radius:10px;background:#3979ef;color:white;font-size:16px;font-weight:bold;margin-top:12px}
-button:disabled{opacity:.5}
-.small{font-size:12px;color:#9eacc5;line-height:1.6}
-#status{color:#8eb5ff;white-space:pre-wrap;overflow-wrap:anywhere}
-.question{padding:14px;margin:12px 0;background:#0c1426;border-radius:10px}
-.option{display:flex;align-items:flex-start;gap:9px;padding:10px;margin:7px 0;background:#1c2942;border-radius:8px}
-.option input{width:auto;margin-top:3px}
-#exam,#result{display:none}
-#timer{color:#ffcf70}
+body{
+ margin:0;background:#080e1c;color:#f4f6ff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:18px 20px;background:#101a2e;
+ border-bottom:1px solid #273653;
+ display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-size:21px;font-weight:800;color:#80aaff}
+.logo span{color:white}
+main{max-width:760px;margin:auto;padding:20px 16px}
+.screen{display:none;animation:fade .25s ease}
+.screen.active{display:block}
+@keyframes fade{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.card{
+ background:#121e33;border:1px solid #293b5b;
+ border-radius:17px;padding:20px;margin-bottom:16px;
+}
+.hero{padding:30px 22px;text-align:center;margin-top:20px}
+.hero-icon{font-size:55px;margin-bottom:12px}
+h1{font-size:29px;margin:10px 0}
+h2{font-size:21px;margin:0 0 14px}
+p{color:#aab8d1;line-height:1.6}
+.small{font-size:13px;color:#91a2bf}
+button{
+ border:0;border-radius:11px;padding:15px;
+ background:#397cf1;color:white;font-size:16px;
+ font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{width:100%;margin-top:15px}
+.secondary{
+ background:#263650;color:#dce7ff;
+}
+.back{
+ background:transparent;border:1px solid #40516e;
+ color:#dce7ff;width:100%;margin-top:10px;
+}
+input,select{
+ width:100%;padding:14px;margin-top:7px;
+ border:1px solid #354967;border-radius:10px;
+ background:#0a1426;color:white;font-size:15px;
+}
+label{display:block;margin-top:17px;color:#c4d0e5}
+.steps{
+ display:flex;justify-content:space-between;
+ margin:20px 0;color:#8293af;font-size:12px;
+}
+.step{flex:1;text-align:center}
+.step b{
+ display:block;background:#253550;
+ width:29px;height:29px;line-height:29px;
+ border-radius:50%;margin:0 auto 7px;
+}
+.step.current{color:#85adff}
+.step.current b{background:#397cf1;color:white}
+#status{
+ color:#91b9ff;white-space:pre-wrap;
+ overflow-wrap:anywhere;font-size:13px;
+ margin-top:14px;
+}
+.filebox{
+ border:2px dashed #405579;border-radius:13px;
+ padding:25px 15px;text-align:center;
+ background:#0c172b;
+}
+.filebox input{border:0;background:transparent}
+.question{
+ padding:17px;margin:14px 0;
+ background:#0c172b;border:1px solid #293c5b;
+ border-radius:12px;
+}
+.question h3{font-size:16px;line-height:1.5}
+.option{
+ display:flex;align-items:flex-start;gap:10px;
+ padding:12px;margin:8px 0;
+ background:#1a2942;border-radius:9px;
+}
+.option input{width:auto;margin:2px 0 0}
+#timer{color:#ffcf70;font-size:23px}
+.stat{
+ display:inline-block;background:#1c2b45;
+ border-radius:10px;padding:13px;margin:5px;
+ min-width:90px;
+}
+.stat b{display:block;font-size:22px;color:#85adff}
+.result-title{text-align:center;padding:20px}
+.progress{
+ height:8px;background:#273650;border-radius:20px;
+ overflow:hidden;margin:12px 0;
+}
+.progress div{height:100%;background:#4485ff}
+footer{
+ text-align:center;color:#63738f;
+ font-size:12px;padding:25px;
+}
+@media(max-width:480px){
+ main{padding:14px}
+ .card{padding:17px}
+ h1{font-size:25px}
+}
 </style>
 </head>
 
 <body>
+
 <header>
-<h1>PDF TEST AI</h1>
-<p>Your personal examination platform</p>
+ <div class="logo">PDF <span>TEST AI</span></div>
+ <div style="font-size:12px;color:#91a5c5">SMART EXAM PLATFORM</div>
 </header>
 
 <main>
-<div class="card">
-<h2>📄 Upload PDF</h2>
-<input type="file" id="pdf" accept=".pdf,application/pdf">
-<p class="small">Selectable-text and scanned PDFs supported. OCR may take time.</p>
-<p id="status">No PDF selected</p>
-</div>
 
-<div class="card">
-<h2>⚙️ Test Settings</h2>
+<!-- PAGE 1: HOME -->
+<section class="screen active" id="home">
+ <div class="card hero">
+  <div class="hero-icon">📚</div>
+  <p style="color:#80aaff;font-weight:bold">YOUR PERSONAL AI EXAM PLATFORM</p>
+  <h1>Practice Smarter.<br>Perform Better.</h1>
+  <p>Turn your PDF notes and study material into an AI-powered MCQ examination.</p>
+  <button class="primary" onclick="go('upload')">＋ Create New Test</button>
+ </div>
 
-<label>Test Duration (minutes)</label>
-<input id="duration" type="number" min="1" max="300" value="30">
+ <div class="card">
+  <h2>✨ What you can do</h2>
+  <p>📄 Upload your study PDF</p>
+  <p>🤖 Generate AI-powered MCQs</p>
+  <p>⏱️ Practice with a real exam timer</p>
+  <p>📊 Check your score and explanations</p>
+ </div>
+</section>
 
-<label>Total Questions</label>
-<input id="count" type="number" min="1" max="30" value="10">
+<!-- PAGE 2: PDF UPLOAD -->
+<section class="screen" id="upload">
+ <div class="steps">
+  <div class="step current"><b>1</b>PDF Upload</div>
+  <div class="step"><b>2</b>Settings</div>
+  <div class="step"><b>3</b>Examination</div>
+  <div class="step"><b>4</b>Result</div>
+ </div>
 
-<label>Total Marks</label>
-<input id="marks" type="number" min="1" value="100">
+ <div class="card">
+  <h2>📄 Upload Study PDF</h2>
+  <p>Select the PDF from which you want to create your test.</p>
 
-<label>Difficulty</label>
-<select id="difficulty">
-<option>Easy</option>
-<option selected>Medium</option>
-<option>Hard</option>
-<option>Mixed</option>
-</select>
+  <div class="filebox">
+   <div style="font-size:38px">📁</div>
+   <p>Select your PDF file</p>
+   <input type="file" id="pdf" accept=".pdf,application/pdf">
+  </div>
 
-<button id="generate" disabled>Generate MCQ Test</button>
-</div>
+  <p class="small">Both selectable-text and scanned PDFs are supported. OCR may take some time.</p>
+  <p id="status">No PDF selected.</p>
+ </div>
 
-<div class="card" id="exam">
-<h2>📝 Online Examination</h2>
-<h3 id="timer">Time: 00:00</h3>
-<p id="examInfo" class="small"></p>
-<div id="questions"></div>
-<button id="submit">Submit Test</button>
-</div>
+ <button class="primary" id="uploadNext" disabled onclick="go('settings')">Continue →</button>
+ <button class="back" onclick="go('home')">← Back to Home</button>
+</section>
 
-<div class="card" id="result">
-<h2>📊 Test Analysis</h2>
-<div id="analysis"></div>
-<button id="retry">Create Another Test</button>
-</div>
+<!-- PAGE 3: SETTINGS -->
+<section class="screen" id="settings">
+ <div class="steps">
+  <div class="step"><b>1</b>PDF Upload</div>
+  <div class="step current"><b>2</b>Settings</div>
+  <div class="step"><b>3</b>Examination</div>
+  <div class="step"><b>4</b>Result</div>
+ </div>
+
+ <div class="card">
+  <h2>⚙️ Test Configuration</h2>
+  <p>Customize your examination before starting.</p>
+
+  <label>Test Duration (Minutes)</label>
+  <input id="duration" type="number" min="1" max="300" value="30">
+
+  <label>Total Questions</label>
+  <input id="count" type="number" min="1" max="30" value="10">
+
+  <label>Total Marks</label>
+  <input id="marks" type="number" min="1" value="100">
+
+  <label>Difficulty Level</label>
+  <select id="difficulty">
+   <option>Easy</option>
+   <option selected>Medium</option>
+   <option>Hard</option>
+   <option>Mixed</option>
+  </select>
+
+  <button class="primary" id="generate">Generate AI Test →</button>
+  <button class="back" onclick="go('upload')">← Back to PDF Upload</button>
+ </div>
+</section>
+
+<!-- PAGE 4: EXAM -->
+<section class="screen" id="exam">
+ <div class="card">
+  <h2>📝 Online Examination</h2>
+  <p id="examInfo" class="small"></p>
+  <h3 id="timer">30:00</h3>
+  <div class="progress"><div id="examProgress" style="width:0%"></div></div>
+  <p class="small">Select one correct answer for each question.</p>
+ </div>
+
+ <div id="questions"></div>
+
+ <div class="card">
+  <button class="primary" id="submit">Submit Examination</button>
+ </div>
+</section>
+
+<!-- PAGE 5: RESULT -->
+<section class="screen" id="result">
+ <div class="card result-title">
+  <div style="font-size:48px">🏆</div>
+  <h2>Examination Completed</h2>
+  <p>Your performance analysis is ready.</p>
+  <h1 id="finalScore">0 / 100</h1>
+  <p id="percentage"></p>
+ </div>
+
+ <div class="card" id="analysis"></div>
+
+ <button class="primary" onclick="newTest()">＋ Create Another Test</button>
+ <button class="back" onclick="go('home')">Home</button>
+</section>
+
 </main>
+
+<footer>PDF TEST AI · Smart Learning Experience</footer>
 
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-const API_URL = "https://pdf-test-ai.siddharth15raj.workers.dev";
+const API_URL =
+"https://pdf-test-ai.siddharth15raj.workers.dev";
 
 let selectedFile = null;
 let questions = [];
 let seconds = 0;
 let timer = null;
 let submitted = false;
+let totalMarks = 100;
 
-const fileInput = document.getElementById("pdf");
-const statusText = document.getElementById("status");
-const generateButton = document.getElementById("generate");
+const $ = id => document.getElementById(id);
 
-fileInput.addEventListener("change", () => {
-  selectedFile = fileInput.files[0] || null;
-  generateButton.disabled = !selectedFile;
-
-  document.getElementById("exam").style.display = "none";
-  document.getElementById("result").style.display = "none";
-
-  statusText.textContent = selectedFile
-    ? "Selected: " + selectedFile.name
-    : "No PDF selected";
-});
-
-async function readPdf(file) {
-  const buffer = await file.arrayBuffer();
-
-  const pdf = await pdfjsLib.getDocument({
-    data: new Uint8Array(buffer)
-  }).promise;
-
-  let text = "";
-
-  // First try normal PDF text extraction.
-  for (let i = 1; i <= pdf.numPages; i++) {
-    statusText.textContent =
-      "Reading PDF page " + i + " of " + pdf.numPages + "...";
-
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-
-    text += content.items.map(item => item.str).join(" ") + "\n";
-  }
-
-  if (text.trim().length >= 100) {
-    return text.trim();
-  }
-
-  // If no selectable text, use OCR on scanned pages.
-  statusText.textContent =
-    "Scanned PDF detected. Starting OCR. This may take time...";
-
-  if (!window.Tesseract) {
-    throw new Error("OCR library could not load. Check your internet connection.");
-  }
-
-  const worker = await Tesseract.createWorker("eng+hin");
-
-  try {
-    let ocrText = "";
-    const pageLimit = Math.min(pdf.numPages, 20);
-
-    for (let i = 1; i <= pageLimit; i++) {
-      statusText.textContent =
-        "OCR reading page " + i + " of " + pageLimit + "...";
-
-      const page = await pdf.getPage(i);
-      const viewport = page.getViewport({ scale: 1.5 });
-
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d");
-
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-
-      await page.render({
-        canvasContext: context,
-        viewport: viewport
-      }).promise;
-
-      const result = await worker.recognize(canvas);
-      ocrText += result.data.text + "\n";
-
-      canvas.width = 0;
-      canvas.height = 0;
-    }
-
-    if (pdf.numPages > pageLimit) {
-      statusText.textContent =
-        "Only the first 20 scanned pages were processed.";
-    }
-
-    return ocrText.trim();
-
-  } finally {
-    await worker.terminate();
-  }
+function go(page){
+ document.querySelectorAll(".screen").forEach(s=>{
+  s.classList.remove("active");
+ });
+ $(page).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+ history.pushState({page}, "", "#" + page);
 }
 
-generateButton.addEventListener("click", async () => {
-  if (!selectedFile) return;
-
-  const count = Number(document.getElementById("count").value);
-  const duration = Number(document.getElementById("duration").value);
-  const marks = Number(document.getElementById("marks").value);
-
-  if (!count || count < 1 || count > 30 ||
-      !duration || duration < 1 || !marks || marks < 1) {
-    statusText.textContent =
-      "Please enter valid test settings. Maximum 30 questions.";
-    return;
-  }
-
-  generateButton.disabled = true;
-
-  try {
-    const text = await readPdf(selectedFile);
-
-    if (text.length < 100) {
-      throw new Error("Not enough readable text found in this PDF.");
-    }
-
-    statusText.textContent =
-      "PDF read successfully. Generating MCQs. Please wait...";
-
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: text.slice(0, 30000),
-        count: count,
-        difficulty: document.getElementById("difficulty").value
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI request failed");
-    }
-
-    if (!Array.isArray(data.questions) || !data.questions.length) {
-      throw new Error("No questions were returned by AI.");
-    }
-
-    questions = data.questions;
-    startTest(duration, marks);
-
-  } catch (error) {
-    statusText.textContent = "Error: " + error.message;
-  } finally {
-    generateButton.disabled = false;
-  }
+window.addEventListener("popstate",e=>{
+ const page = e.state?.page || "home";
+ document.querySelectorAll(".screen").forEach(s=>{
+  s.classList.remove("active");
+ });
+ $(page).classList.add("active");
 });
 
-function startTest(duration, marks) {
-  clearInterval(timer);
-  submitted = false;
+$("pdf").addEventListener("change",()=>{
+ selectedFile = $("pdf").files[0] || null;
+ $("uploadNext").disabled = !selectedFile;
+ $("status").textContent = selectedFile
+  ? "Selected: " + selectedFile.name
+  : "No PDF selected.";
+});
 
-  document.getElementById("result").style.display = "none";
-  document.getElementById("exam").style.display = "block";
-  document.getElementById("questions").innerHTML = "";
+async function readPdf(file){
+ const buffer = await file.arrayBuffer();
 
-  document.getElementById("examInfo").textContent =
-    questions.length + " questions | " + marks + " total marks";
+ const pdf = await pdfjsLib.getDocument({
+  data:new Uint8Array(buffer)
+ }).promise;
 
-  questions.forEach((q, i) => {
-    const div = document.createElement("div");
-    div.className = "question";
+ let text = "";
 
-    const title = document.createElement("h3");
-    title.textContent = (i + 1) + ". " + q.question;
-    div.appendChild(title);
+ for(let i=1;i<=pdf.numPages;i++){
+  $("status").textContent =
+   "Reading PDF page " + i + " of " + pdf.numPages;
 
-    q.options.forEach((option, j) => {
-      const label = document.createElement("label");
-      label.className = "option";
+  const page = await pdf.getPage(i);
+  const content = await page.getTextContent();
 
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "question" + i;
-      radio.value = j;
+  text += content.items.map(x=>x.str).join(" ") + "\n";
+ }
 
-      const span = document.createElement("span");
-      span.textContent = option;
+ if(text.trim().length >= 100){
+  return text.trim();
+ }
 
-      label.append(radio, span);
-      div.appendChild(label);
-    });
+ $("status").textContent =
+  "Scanned PDF detected. Starting OCR...";
 
-    document.getElementById("questions").appendChild(div);
+ if(!window.Tesseract){
+  throw new Error("OCR library could not load.");
+ }
+
+ const worker = await Tesseract.createWorker("eng+hin");
+
+ try{
+  let ocrText = "";
+  const limit = Math.min(pdf.numPages,20);
+
+  for(let i=1;i<=limit;i++){
+   $("status").textContent =
+    "OCR reading page " + i + " of " + limit;
+
+   const page = await pdf.getPage(i);
+   const viewport = page.getViewport({scale:1.5});
+   const canvas = document.createElement("canvas");
+   const context = canvas.getContext("2d");
+
+   canvas.width = viewport.width;
+   canvas.height = viewport.height;
+
+   await page.render({
+    canvasContext:context,
+    viewport:viewport
+   }).promise;
+
+   const result = await worker.recognize(canvas);
+   ocrText += result.data.text + "\n";
+
+   canvas.width = 0;
+   canvas.height = 0;
+  }
+
+  return ocrText.trim();
+
+ }finally{
+  await worker.terminate();
+ }
+}
+
+$("generate").addEventListener("click",async()=>{
+ if(!selectedFile)return;
+
+ const count = Number($("count").value);
+ const duration = Number($("duration").value);
+ totalMarks = Number($("marks").value);
+
+ if(!Number.isInteger(count)||count<1||count>30||
+ !Number.isInteger(duration)||duration<1||duration>300||
+ !Number.isFinite(totalMarks)||totalMarks<1){
+  alert("Please enter valid test settings.");
+  return;
+ }
+
+ const btn = $("generate");
+ btn.disabled = true;
+ btn.textContent = "Generating...";
+
+ try{
+  const text = await readPdf(selectedFile);
+
+  if(text.length<100){
+   throw new Error("Not enough readable text found.");
+  }
+
+  $("status").textContent =
+   "PDF read successfully. Generating AI questions...";
+
+  const response = await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    text:text.slice(0,30000),
+    count:count,
+    difficulty:$("difficulty").value
+   })
   });
 
-  seconds = duration * 60;
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||"AI request failed");
+  }
+
+  if(!Array.isArray(data.questions)||!data.questions.length){
+   throw new Error("No questions returned by AI.");
+  }
+
+  questions = data.questions;
+
+  if(questions.some(q=>
+   !q.question ||
+   !Array.isArray(q.options) ||
+   q.options.length<2 ||
+   !Number.isInteger(Number(q.answer)) ||
+   Number(q.answer)<0 ||
+   Number(q.answer)>=q.options.length
+  )){
+   throw new Error("AI returned invalid question data.");
+  }
+
+  startTest(duration);
+
+ }catch(error){
+  $("status").textContent = "Error: " + error.message;
+  alert("Error: " + error.message);
+ }finally{
+  btn.disabled = false;
+  btn.textContent = "Generate AI Test →";
+ }
+});
+
+function startTest(duration){
+ clearInterval(timer);
+ submitted = false;
+
+ $("examInfo").textContent =
+  questions.length + " Questions | " + totalMarks + " Marks";
+
+ $("questions").innerHTML = "";
+
+ questions.forEach((q,i)=>{
+  const div = document.createElement("div");
+  div.className = "question";
+
+  const title = document.createElement("h3");
+  title.textContent = (i+1)+". "+q.question;
+  div.appendChild(title);
+
+  q.options.forEach((option,j)=>{
+   const label = document.createElement("label");
+   label.className = "option";
+
+   const radio = document.createElement("input");
+   radio.type = "radio";
+   radio.name = "question"+i;
+   radio.value = j;
+
+   radio.addEventListener("change",updateProgress);
+
+   const span = document.createElement("span");
+   span.textContent = option;
+
+   label.append(radio,span);
+   div.appendChild(label);
+  });
+
+  $("questions").appendChild(div);
+ });
+
+ seconds = duration*60;
+ updateTimer();
+ updateProgress();
+ go("exam");
+
+ timer = setInterval(()=>{
+  seconds--;
   updateTimer();
 
-  timer = setInterval(() => {
-    seconds--;
-    updateTimer();
-
-    if (seconds <= 0) {
-      submitTest();
-    }
-  }, 1000);
-
-  statusText.textContent = "Your test has started!";
-  document.getElementById("exam").scrollIntoView();
+  if(seconds<=0){
+   submitTest();
+  }
+ },1000);
 }
 
-function updateTimer() {
-  const minutes = Math.floor(seconds / 60);
-  const remaining = seconds % 60;
+function updateTimer(){
+ const min = Math.floor(seconds/60);
+ const sec = seconds%60;
 
-  document.getElementById("timer").textContent =
-    "Time: " + String(minutes).padStart(2, "0") +
-    ":" + String(remaining).padStart(2, "0");
+ $("timer").textContent =
+  String(min).padStart(2,"0")+":"+
+  String(sec).padStart(2,"0");
 }
 
-document.getElementById("submit").addEventListener("click", submitTest);
+function updateProgress(){
+ let answered = 0;
 
-function submitTest() {
-  if (submitted || !questions.length) return;
+ questions.forEach((q,i)=>{
+  if(document.querySelector(
+   'input[name="question'+i+'"]:checked'
+  )){
+   answered++;
+  }
+ });
 
-  submitted = true;
-  clearInterval(timer);
-
-  let correct = 0;
-  let wrong = 0;
-  let unattempted = 0;
-
-  const details = [];
-
-  questions.forEach((q, i) => {
-    const selected = document.querySelector(
-      'input[name="question' + i + '"]:checked'
-    );
-
-    const choice = selected ? Number(selected.value) : null;
-    const answer = Number(q.answer);
-
-    if (choice === null) {
-      unattempted++;
-    } else if (choice === answer) {
-      correct++;
-    } else {
-      wrong++;
-    }
-
-    details.push({
-      question: q.question,
-      selected: choice === null ? "Not attempted" : q.options[choice],
-      correct: q.options[answer],
-      explanation: q.explanation || "No explanation provided."
-    });
-  });
-
-  const totalMarks = Number(document.getElementById("marks").value);
-  const marksPerQuestion = totalMarks / questions.length;
-  const score = correct * marksPerQuestion;
-
-  const box = document.getElementById("analysis");
-  box.innerHTML = "";
-
-  const heading = document.createElement("h2");
-  heading.textContent =
-    "Your Score: " + score.toFixed(2) + " / " + totalMarks;
-  box.appendChild(heading);
-
-  const stats = document.createElement("p");
-  stats.textContent =
-    "Correct: " + correct +
-    " | Wrong: " + wrong +
-    " | Unattempted: " + unattempted;
-  box.appendChild(stats);
-
-  const accuracy = document.createElement("p");
-  accuracy.textContent =
-    "Accuracy: " + ((correct / questions.length) * 100).toFixed(1) + "%";
-  box.appendChild(accuracy);
-
-  details.forEach((item, i) => {
-    const div = document.createElement("div");
-    div.className = "question";
-
-    const title = document.createElement("h3");
-    title.textContent = (i + 1) + ". " + item.question;
-
-    const yourAnswer = document.createElement("p");
-    yourAnswer.textContent = "Your answer: " + item.selected;
-
-    const rightAnswer = document.createElement("p");
-    rightAnswer.textContent = "Correct answer: " + item.correct;
-
-    const explanation = document.createElement("p");
-    explanation.textContent = "Explanation: " + item.explanation;
-
-    div.append(title, yourAnswer, rightAnswer, explanation);
-    box.appendChild(div);
-  });
-
-  document.getElementById("exam").style.display = "none";
-  document.getElementById("result").style.display = "block";
-  document.getElementById("result").scrollIntoView();
-
-  statusText.textContent = "Test submitted successfully!";
+ $("examProgress").style.width =
+  (answered/questions.length*100)+"%";
 }
 
-document.getElementById("retry").addEventListener("click", () => {
-  clearInterval(timer);
-  questions = [];
-  document.getElementById("result").style.display = "none";
-  document.getElementById("exam").style.display = "none";
-  statusText.textContent = "Upload a PDF to create another test.";
-  window.scrollTo(0, 0);
+$("submit").addEventListener("click",()=>{
+ if(confirm("Are you sure you want to submit your test?")){
+  submitTest();
+ }
 });
+
+function submitTest(){
+ if(submitted||!questions.length)return;
+
+ submitted = true;
+ clearInterval(timer);
+
+ let correct=0,wrong=0,unattempted=0;
+ const details=[];
+
+ questions.forEach((q,i)=>{
+  const selected = document.querySelector(
+   'input[name="question'+i+'"]:checked'
+  );
+
+  const choice = selected ? Number(selected.value):null;
+  const answer = Number(q.answer);
+
+  if(choice===null)unattempted++;
+  else if(choice===answer)correct++;
+  else wrong++;
+
+  details.push({
+   question:q.question,
+   selected:choice===null?"Not attempted":q.options[choice],
+   correct:q.options[answer],
+   explanation:q.explanation||"No explanation provided.",
+   isCorrect:choice===answer
+  });
+ });
+
+ const score = correct*(totalMarks/questions.length);
+ const accuracy = correct/questions.length*100;
+
+ $("finalScore").textContent =
+  score.toFixed(2)+" / "+totalMarks;
+
+ $("percentage").textContent =
+  "Accuracy: "+accuracy.toFixed(1)+"%";
+
+ const box = $("analysis");
+ box.innerHTML = "";
+
+ const stats = document.createElement("div");
+ stats.style.textAlign = "center";
+
+ [
+  ["Correct",correct],
+  ["Wrong",wrong],
+  ["Skipped",unattempted]
+ ].forEach(([name,value])=>{
+  const div = document.createElement("div");
+  div.className = "stat";
+
+  const b = document.createElement("b");
+  b.textContent = value;
+
+  const span = document.createElement("span");
+  span.textContent = name;
+
+  div.append(b,span);
+  stats.appendChild(div);
+ });
+
+ box.appendChild(stats);
+
+ details.forEach((item,i)=>{
+  const div = document.createElement("div");
+  div.className = "question";
+
+  const title = document.createElement("h3");
+  title.textContent = (i+1)+". "+item.question;
+
+  const your = document.createElement("p");
+  your.textContent = "Your answer: "+item.selected;
+
+  const answer = document.createElement("p");
+  answer.textContent = "Correct answer: "+item.correct;
+
+  const explanation = document.createElement("p");
+  explanation.textContent = "Explanation: "+item.explanation;
+
+  div.append(title,your,answer,explanation);
+  box.appendChild(div);
+ });
+
+ go("result");
+}
+
+function newTest(){
+ clearInterval(timer);
+ questions = [];
+ selectedFile = null;
+ submitted = false;
+
+ $("pdf").value = "";
+ $("uploadNext").disabled = true;
+ $("status").textContent = "No PDF selected.";
+ $("questions").innerHTML = "";
+
+ go("home");
+}
 </script>
+
 </body>
 </html>
-

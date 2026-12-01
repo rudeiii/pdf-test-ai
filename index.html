@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF TEST AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Arial,sans-serif}
+header{padding:22px;background:#111a30;border-bottom:1px solid #293653}
+header h1{margin:0;color:#75a7ff;font-size:25px}
+header p{color:#aab5ca;font-size:13px}
+main{max-width:700px;margin:auto;padding:20px}
+.card{background:#141e33;padding:20px;border:1px solid #293653;border-radius:16px;margin-bottom:18px}
+h2{font-size:18px;margin-top:0}
+.upload{border:2px dashed #5578b9;padding:30px 15px;text-align:center;border-radius:12px;cursor:pointer}
+.upload input{max-width:100%;margin-top:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:#b9c5dc;margin-bottom:7px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #354666;background:#0c1426;color:white;font-size:15px}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#3979ef;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.small{font-size:12px;color:#9eacc5;line-height:1.6}
+#status{color:#8eb5ff;white-space:pre-wrap;overflow-wrap:anywhere}
+#preview{max-height:250px;overflow:auto;white-space:pre-wrap;color:#cbd5e1;font-size:13px;line-height:1.6}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>PDF TEST AI</h1>
+<p>Your personal examination platform</p>
+</header>
+<main>
+<div class="card">
+<h2>📄 Upload your PDF</h2>
+<div class="upload">
+<p>Choose your study material</p>
+<input type="file" id="pdf" accept=".pdf,application/pdf">
+<p class="small">PDF files only</p>
+</div>
+<p id="status">No PDF selected</p>
+</div>
+
+<div class="card">
+<h2>⚙️ Test Settings</h2>
+<div class="grid">
+<div>
+<label>Test Duration (minutes)</label>
+<input id="duration" type="number" min="1" max="300" value="30">
+</div>
+<div>
+<label>Total Questions</label>
+<input id="count" type="number" min="1" max="100" value="20">
+</div>
+<div>
+<label>Total Marks</label>
+<input id="marks" type="number" min="1" value="100">
+</div>
+<div>
+<label>Difficulty</label>
+<select id="difficulty">
+<option>Easy</option>
+<option selected>Medium</option>
+<option>Hard</option>
+<option>Mixed</option>
+</select>
+</div>
+</div>
+<p class="small">You can customize your examination settings.</p>
+</div>
+
+<div class="card">
+<h2>🧠 Generate Your Test</h2>
+<button id="generate" disabled>Read PDF & Prepare Test</button>
+<p class="small">First, upload a PDF. The next version will connect AI question generation and automatic evaluation.</p>
+</div>
+
+<div class="card" id="result" hidden>
+<h2>📚 PDF Text Preview</h2>
+<p id="summary" class="small"></p>
+<div id="preview"></div>
+</div>
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let selectedFile=null;
+let pdfText='';
+
+const fileInput=document.getElementById('pdf');
+const status=document.getElementById('status');
+const generate=document.getElementById('generate');
+
+fileInput.addEventListener('change',()=>{
+ selectedFile=fileInput.files[0];
+ pdfText='';
+ document.getElementById('result').hidden=true;
+
+ if(!selectedFile)return;
+
+ if(selectedFile.type!=='application/pdf'){
+ status.textContent='Please select a PDF file.';
+ generate.disabled=true;
+ return;
+ }
+
+ status.textContent='Selected: '+selectedFile.name;
+ generate.disabled=false;
+});
+
+generate.addEventListener('click',async()=>{
+ if(!selectedFile)return;
+
+ generate.disabled=true;
+ status.textContent='Reading PDF...';
+
+ try{
+ const buffer=await selectedFile.arrayBuffer();
+ const pdf=await pdfjsLib.getDocument({
+ data:new Uint8Array(buffer)
+ }).promise;
+
+ let text='';
+
+ for(let i=1;i<=pdf.numPages;i++){
+ status.textContent='Reading page '+i+' of '+pdf.numPages;
+ const page=await pdf.getPage(i);
+ const content=await page.getTextContent();
+ text+=content.items.map(x=>x.str).join(' ')+'\n';
+ }
+
+ pdfText=text.trim();
+
+ if(!pdfText){
+ status.textContent='No readable text found. This may be a scanned PDF.';
+ return;
+ }
+
+ document.getElementById('result').hidden=false;
+ document.getElementById('summary').textContent=
+ 'File: '+selectedFile.name+
+ ' | Pages: '+pdf.numPages+
+ ' | Characters: '+pdfText.length+
+ ' | Requested questions: '+document.getElementById('count').value+
+ ' | Duration: '+document.getElementById('duration').value+' minutes';
+
+ document.getElementById('preview').textContent=
+ pdfText.slice(0,7000);
+
+ status.textContent='PDF successfully read!';
+ }catch(error){
+ status.textContent='Error reading PDF: '+error.message;
+ }finally{
+ generate.disabled=false;
+ }
+});
+</script>
+</body>
+</html>
